@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lakewatch-demo
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: preview-documents
+  namespace: lakewatch-demo
+data:
+  invoice.txt: |
+    Synthetic customer invoice DEMO-001
+    Classification: fictional customer data
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document-preview
+  namespace: lakewatch-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: document-preview}
+  template:
+    metadata:
+      labels: {app: document-preview}
+    spec:
+      containers:
+        - name: preview
+          image: python:3.12.9-alpine
+          command: [python, -m, http.server, "8000", --directory, /documents]
+          ports: [{containerPort: 8000}]
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 96Mi}
+          readinessProbe:
+            httpGet: {path: /invoice.txt, port: 8000}
+          volumeMounts: [{name: documents, mountPath: /documents, readOnly: true}]
+      volumes:
+        - name: documents
+          configMap: {name: preview-documents}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: document-preview
+  namespace: lakewatch-demo
+spec:
+  selector: {app: document-preview}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe-unwanted
+  namespace: lakewatch-demo
+  labels: {demo-role: unwanted}
+spec:
+  containers:
+    - name: probe
+      image: busybox:1.37.0
+      command: [sleep, "2147483647"]
+      resources:
+        requests: {cpu: 5m, memory: 8Mi}
+        limits: {cpu: 100m, memory: 32Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe-control
+  namespace: lakewatch-demo
+  labels: {demo-role: clean-control}
+spec:
+  containers:
+    - name: probe
+      image: busybox:1.37.0
+      command: [sleep, "2147483647"]
+      resources:
+        requests: {cpu: 5m, memory: 8Mi}
+        limits: {cpu: 100m, memory: 32Mi}

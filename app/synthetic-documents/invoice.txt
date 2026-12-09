@@ -1,0 +1,5 @@
+SYNTHETIC CUSTOMER DOCUMENT
+Customer: Fictional Example Company
+Invoice: DEMO-001
+Amount: 42.00
+This document contains no customer data.

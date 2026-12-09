@@ -1,0 +1,23 @@
+description: Synthetic Lakewatch MCP sandbox detection
+metadata:
+  displayName: MCP Demo - unexpected java child
+  rule_kind: panther
+rule:
+  rule_name: mcp_demo_unexpected_java_child
+  catalog_name: demo_catalog
+  schema_name: mcp_demo
+  description: Fictional seeded demo observations; not a live compromise claim.
+  severity: High
+  fidelity: FIDELITY_HIGH
+  schedule:
+    at_least_every: 5m
+    enabled: true
+  output:
+    summary: Unexpected child process on {host_id}
+    default_context: true
+  batch:
+    sql:
+      query: SELECT * FROM demo_catalog.mcp_demo_data.events WHERE event_time >= current_timestamp()
+        - INTERVAL 1 HOUR AND event_type = 'endpoint_process' AND action = 'unexpected_child_process'
+        AND process_name = 'sh'
+    warehouse_id: YOUR_WAREHOUSE_ID
