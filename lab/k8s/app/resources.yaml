@@ -9,9 +9,11 @@ metadata:
   name: preview-documents
   namespace: lakewatch-demo
 data:
-  invoice.txt: |
-    Synthetic customer invoice DEMO-001
+  invoice.txt: 'Synthetic customer invoice DEMO-001
+
     Classification: fictional customer data
+
+    '
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -21,25 +23,44 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: document-preview}
+    matchLabels:
+      app: document-preview
   template:
     metadata:
-      labels: {app: document-preview}
+      labels:
+        app: document-preview
     spec:
       containers:
-        - name: preview
-          image: python:3.12.9-alpine
-          command: [python, -m, http.server, "8000", --directory, /documents]
-          ports: [{containerPort: 8000}]
-          resources:
-            requests: {cpu: 25m, memory: 32Mi}
-            limits: {cpu: 250m, memory: 96Mi}
-          readinessProbe:
-            httpGet: {path: /invoice.txt, port: 8000}
-          volumeMounts: [{name: documents, mountPath: /documents, readOnly: true}]
-      volumes:
+      - name: preview
+        image: docker.io/library/lakewatch-document-preview@sha256:3a4da7b85eea75020b6cab9f5171643d1be5b983486ec5d76935353f4f40adff
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            cpu: 500m
+            memory: 384Mi
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+        volumeMounts:
         - name: documents
-          configMap: {name: preview-documents}
+          mountPath: /documents
+          readOnly: true
+        imagePullPolicy: Never
+        envFrom:
+        - secretRef:
+            name: document-preview-identity
+        env:
+        - name: DOCUMENT_ROOT
+          value: /documents
+      volumes:
+      - name: documents
+        configMap:
+          name: preview-documents
 ---
 apiVersion: v1
 kind: Service
@@ -47,35 +68,52 @@ metadata:
   name: document-preview
   namespace: lakewatch-demo
 spec:
-  selector: {app: document-preview}
-  ports: [{port: 8000, targetPort: 8000}]
+  selector:
+    app: document-preview
+  ports:
+  - port: 8000
+    targetPort: 8080
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: probe-unwanted
   namespace: lakewatch-demo
-  labels: {demo-role: unwanted}
+  labels:
+    demo-role: unwanted
 spec:
   containers:
-    - name: probe
-      image: busybox:1.37.0
-      command: [sleep, "2147483647"]
-      resources:
-        requests: {cpu: 5m, memory: 8Mi}
-        limits: {cpu: 100m, memory: 32Mi}
+  - name: probe
+    image: busybox:1.37.0
+    command:
+    - sleep
+    - '2147483647'
+    resources:
+      requests:
+        cpu: 5m
+        memory: 8Mi
+      limits:
+        cpu: 100m
+        memory: 32Mi
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: probe-control
   namespace: lakewatch-demo
-  labels: {demo-role: clean-control}
+  labels:
+    demo-role: clean-control
 spec:
   containers:
-    - name: probe
-      image: busybox:1.37.0
-      command: [sleep, "2147483647"]
-      resources:
-        requests: {cpu: 5m, memory: 8Mi}
-        limits: {cpu: 100m, memory: 32Mi}
+  - name: probe
+    image: busybox:1.37.0
+    command:
+    - sleep
+    - '2147483647'
+    resources:
+      requests:
+        cpu: 5m
+        memory: 8Mi
+      limits:
+        cpu: 100m
+        memory: 32Mi

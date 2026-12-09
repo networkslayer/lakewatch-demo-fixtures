@@ -1,0 +1,32 @@
+{
+  "artifact_digest": "sha256:3a4da7b85eea75020b6cab9f5171643d1be5b983486ec5d76935353f4f40adff",
+  "immutable_image": "docker.io/library/lakewatch-document-preview@sha256:3a4da7b85eea75020b6cab9f5171643d1be5b983486ec5d76935353f4f40adff",
+  "patched_version": "2.26.1",
+  "baseline_version": "2.14.1",
+  "baseline_source_sha256": "a510c595cd8cc76398cd0faafc2f50ce17adbcf9a32e27e774d73e0ddbe14a30",
+  "patched_pom_sha256": "6dd2e2edc77717af5835a7dc5a9b3b1ac4c405d38170327bfdc8f1b96d92653b",
+  "build_context_sha256": "92d9414474e980493ba744426788d756efad26ee350b8da7d2271dcba7e6e936",
+  "build_context_files": {
+    ".dockerignore": "573167961cbf0737a7f7442d4518ac318b8b4374277d49098745b7ac6c4b8747",
+    "BuildGuard.java": "350970fe16faaf551712d9411a145d24cb172ad1a051ccc0cd1a1f91c48398de",
+    "Dockerfile": "120ab9d422055d6a7113959379381ec98ebe0ad2b1fcff2569e35740dbde3865",
+    "minimum-runtime-log4j.version": "a702b8c672d4b13cdf8b43326d1c392f4b51efb1393a7b5e5a1eef06552ad7a4",
+    "pom.xml": "6dd2e2edc77717af5835a7dc5a9b3b1ac4c405d38170327bfdc8f1b96d92653b",
+    "src/main/java/demo/DocumentPreview.java": "d4fc3039e4f94ec619642379592492f92d1a6d45e5f549a92561e189e8d7f6b4",
+    "synthetic-documents/invoice.txt": "611462ae4ce10daad69f86badb1635b67dd4d4a38a5eff8dee48078e39d6e491"
+  },
+  "baseline_cve_2021_44228_findings": 1,
+  "patched_cve_2021_44228_findings": 0,
+  "baseline_version_absent": true,
+  "patched_version_present": true,
+  "patched_sbom_sha256": "19754a8c3bff0634bf8f07f76b5ea74fb903897e7f6d71470172b0e2fd19634e",
+  "image_tar_sha256": "8589447ea3e1c963d1e356bdd58c613019c59e46a640c176d369476c19537dca",
+  "renovate_verified": true,
+  "execution": "operator-run on disposable sandbox; not GitHub Actions",
+  "findings_by_severity": {
+    "MEDIUM": 142,
+    "LOW": 29
+  },
+  "source_revision": "9db5ebc6d7911feed813e570bfa15483eddbc66d",
+  "baseline_runtime_built_or_run": false
+}
